@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Trip Tako">
+<meta id="meta-tc" name="theme-color" content="#f6f5f0">
+<link id="apple-icon" rel="apple-touch-icon" href="">
+<link id="app-manifest" rel="manifest" href="">
+<title>Trip Tako · 旅途庶務</title>
+<style>
+:root{
+  --bg:#f6f5f0;--card:#ffffff;--bd:#eceae2;--tx:#18181b;--mt:#71717a;
+  --theme:#2b6cb0;--theme-soft:#e3eefb;--theme-border:#bdd7f5;
+  --sh:0 6px 24px rgba(24,24,27,.045);
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+input,textarea,select{user-select:text;-webkit-user-select:text}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:hidden;overscroll-behavior-y:none;line-height:1.5;-webkit-font-smoothing:antialiased}
+.shell{max-width:480px;margin:0 auto;min-height:100vh;padding:calc(22px + var(--sat)) 16px calc(114px + var(--sab))}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding-left:58px;margin-bottom:18px;min-height:40px}
+.brand{display:flex;align-items:center;gap:9px;font-size:20px;font-weight:800;letter-spacing:-.025em}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--theme);transition:background .2s}
+.tpill{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.03)}
+.tpill:active{transform:scale(.96)}
+.view-anim{animation:fadeIn .22s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:18px;margin-bottom:16px;box-shadow:var(--sh)}
+.shdr{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.stitle{font-size:17px;font-weight:800;white-space:nowrap;margin:0;letter-spacing:-.01em}
+.sbar{flex:1;height:6px;border-radius:999px;background:#18181b;min-width:20px}
+.note{font-size:12px;color:var(--mt);margin:0 0 12px}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sbox{background:#f5f4ef;border-radius:18px;padding:14px 8px;text-align:center}
+.snum{font-size:24px;font-weight:800;color:var(--theme);line-height:1.15}
+.slbl{font-size:12px;font-weight:600;color:var(--mt);margin-top:4px}
+.prow{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
+.prow::-webkit-scrollbar{display:none}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;border:1px solid var(--bd);background:#f5f4ef;color:var(--tx);font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.pill:active{transform:scale(.96)}
+.pill.act{background:var(--theme);color:#fff;border-color:var(--theme)}
+.pill.pend{background:var(--theme-soft);color:var(--theme);border:1px dashed var(--theme)}
+.pill.dk{background:#18181b;color:#fff;border-color:#18181b}
+
+/* High-Resolution Natural Earth World Map */
+.nmap{position:relative;width:100%;height:242px;border-radius:20px;background:#fafaf8;border:1px solid var(--bd);overflow:hidden;touch-action:none;margin-bottom:12px;cursor:grab}
+.nmap:active{cursor:grabbing}
+.nmap svg{width:100%;height:100%;display:block}
+.ne-land{transition:fill .22s,opacity .2s;cursor:pointer}
+.ne-land:hover{opacity:.85}
+.mctrl{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.95);box-shadow:0 3px 12px rgba(0,0,0,.09);border:1px solid var(--bd);z-index:5}
+.mbtn{width:34px;height:30px;border:none;border-bottom:1px solid var(--bd);background:transparent;color:#18181b;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mbtn:last-child{border-bottom:none;font-size:10px}
+.mbtn:active{background:#f4f4f5}
+.mhud{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--bd);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px;box-shadow:0 2px 10px rgba(0,0,0,.05);pointer-events:none;z-index:4}
+.mleg{position:absolute;bottom:8px;left:8px;right:8px;background:rgba(255,255,255,.93);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--bd);border-radius:11px;padding:4px 10px;font-size:10px;font-weight:700;color:var(--mt);display:flex;align-items:center;justify-content:space-between;pointer-events:none;z-index:4}
+
+/* Controls & Layout */
+.inp,.sel,.ta{width:100%;background:#f5f4ef;border:1px solid var(--bd);border-radius:14px;padding:10px 13px;font-size:14px;color:var(--tx);outline:none;font-family:inherit}
+.inp:focus,.sel:focus,.ta:focus{border-color:var(--theme);background:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:14px;padding:10px 15px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn:active{transform:scale(.97);opacity:.9}
+.bth{background:var(--theme);color:#fff}
+.bsf{background:var(--theme-soft);color:var(--theme)}
+.bot{background:#fff;border:1px solid var(--bd);color:var(--tx)}
+.bsm{padding:6px 11px;font-size:12px;border-radius:11px}
+.blk{width:100%}
+.box{background:#f8f7f3;border:1px solid var(--bd);border-radius:18px;padding:13px;margin-bottom:10px}
+.rb{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rg{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--theme-soft);color:var(--theme)}
+.tag-lock{background:#efeee8;color:#71717a}
+.ptrack{height:7px;background:#e4e2da;border-radius:999px;overflow:hidden;margin:6px 0}
+.pfill{height:100%;background:var(--theme);border-radius:999px;transition:width .25s}
+
+/* Subtabs & Album */
+.subbar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#efeee8;padding:5px;border-radius:16px}
+.subbtn{border:none;background:transparent;border-radius:12px;padding:8px 4px;font-size:12px;font-weight:700;color:var(--mt);cursor:pointer;font-family:inherit}
+.subbtn.act{background:#fff;color:var(--theme);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.dcard{background:#fff;border:1px solid var(--bd);border-radius:20px;overflow:hidden;margin-bottom:14px}
+.dphoto{position:relative;height:152px;background:#efeee8;cursor:pointer}
+.dphoto img{width:100%;height:100%;object-fit:cover;display:block}
+.dbadge{position:absolute;top:10px;left:10px;background:rgba(24,24,27,.78);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px}
+.cbox{background:#f8f7f3;border-radius:14px;padding:10px;margin-top:10px;border:1px solid var(--bd)}
+.citem{font-size:12px;padding:5px 0;border-bottom:1px solid #eceae2;display:flex;justify-content:space-between;gap:8px}
+.citem:last-of-type{border-bottom:none}
+
+/* Floating Frosted-Glass Capsule Bottom Bar + Separate + Button */
+.dock{position:fixed;bottom:calc(16px + var(--sab));left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:448px;display:flex;align-items:center;gap:12px;z-index:50}
+.cap{flex:1;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;background:rgba(255,255,255,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(236,234,226,.95);border-radius:999px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.08)}
+.ntab{border:none;background:transparent;border-radius:999px;padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#71717a;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .16s}
+.ntab.act{background:var(--theme-soft);color:var(--theme)}
+.plus{width:62px;height:62px;flex-shrink:0;border-radius:50%;background:rgba(255,255,255,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(236,234,226,.95);box-shadow:0 12px 32px rgba(0,0,0,.09);display:flex;align-items:center;justify-content:center;color:#18181b;cursor:pointer}
+.plus:active{transform:scale(.92)}
+
+/* Fullscreen Map Modal, Sheet Modal, Lightbox, Toast */
+.fsmap{position:fixed;inset:0;background:var(--bg);z-index:85;display:none;flex-direction:column;padding:calc(18px + var(--sat)) 16px calc(24px + var(--sab))}
+.fsmap.open{display:flex}
+.mbk{position:fixed;inset:0;background:rgba(24,24,27,.45);display:none;align-items:flex-end;justify-content:center;z-index:95}
+.mbk.open{display:flex}
+.msheet{width:100%;max-width:480px;max-height:88vh;overflow-y:auto;background:#fff;border-radius:26px 26px 0 0;padding:20px 18px calc(28px + var(--sab))}
+.lbx{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;z-index:110}
+.lbx.open{display:flex}
+.lbx img{max-width:100%;max-height:76vh;border-radius:16px}
+.toast{position:fixed;top:calc(16px + var(--sat));left:50%;transform:translateX(-50%);background:#18181b;color:#fff;font-size:12px;font-weight:700;padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:120;white-space:nowrap}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="hdr">
+    <div class="brand"><span class="dot"></span><span>Trip Tako</span></div>
+    <button type="button" class="tpill" onclick="switchTab('settings')"><span class="dot"></span><span>純色主題</span></button>
+  </header>
+  <main id="app" class="view-anim"></main>
+</div>
+
+<nav class="dock" aria-label="主導覽列">
+  <div class="cap" id="nav"></div>
+  <button type="button" class="plus" onclick="modalNewTrip()" aria-label="建立新行程">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+</nav>
+
+<div id="fsmap" class="fsmap"></div>
+
+<div id="mbk" class="mbk" onclick="if(event.target===this)closeModal()">
+  <div class="msheet">
+    <div class="rb" style="margin-bottom:14px"><h3 id="mtitle" style="margin:0;font-size:17px;font-weight:800"></h3><button type="button" class="btn bot bsm" onclick="closeModal()">✕</button></div>
+    <div id="mbody"></div>
+  </div>
+</div>
+
+<div id="lbx" class="lbx" onclick="this.classList.remove('open')">
+  <img id="lbx-img" src="" alt=""><div id="lbx-cap" style="color:#fff;font-size:13px;font-weight:700;margin-top:12px"></div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const STORAGE_KEY='trip_tako_state_v1';
+const LEGACY_KEYS=['trip_mochi_state_v1','tripmochi_v13_natural_earth'];
+const THEMES=[
+  {n:'靜謐霧藍',h:'#2b6cb0',s:'#e3eefb',b:'#bdd7f5'},
+  {n:'鼠尾草綠',h:'#3b6e5c',s:'#e2eee9',b:'#b8d6ca'},
+  {n:'暖沙陶棕',h:'#9c6644',s:'#f3e8e0',b:'#dec3b0'},
+  {n:'莫蘭迪玫瑰',h:'#b56576',s:'#f6e6ea',b:'#e2bcc4'},
+  {n:'曜石極簡黑',h:'#1e2229',s:'#e5e7eb',b:'#cbd5e1'},
+  {n:'靛青灰藍',h:'#4a607a',s:'#e4ebf2',b:'#c0cfe0'},
+  {n:'橄欖苔綠',h:'#5c6b43',s:'#eaeee2',b:'#c8d2b6'},
+  {n:'暮光紫灰',h:'#6d597a',s:'#ece7f0',b:'#cfc2d8'}
+];
+
+// =========================================================================
+// 1. NATURAL EARTH TOPOJSON WORLD MAP MODULE
+// =========================================================================
+const NaturalEarthMap=(()=>{
+  const proj=([lon,lat])=>[(lon+180)/360*1000,(84-lat)/140*470];
+
+  const META={
+    '158':{c:'TW',n:'台灣',f:'🇹🇼',r:'亞洲',hit:[121,23.7],tiny:1},
+    '392':{c:'JP',n:'日本',f:'🇯🇵',r:'亞洲',hit:[138,36.5],tiny:1},
+    '410':{c:'KR',n:'韓國',f:'🇰🇷',r:'亞洲',hit:[127.8,36.5],tiny:1},
+    '344':{c:'HK',n:'香港澳門',f:'🇭🇰',r:'亞洲',hit:[114.1,22.3],tiny:1},
+    '156':{c:'CN',n:'中國',f:'🇨🇳',r:'亞洲',hit:[104,35]},
+    '764':{c:'TH',n:'泰國',f:'🇹🇭',r:'亞洲',hit:[101,15.5]},
+    '704':{c:'VN',n:'越南',f:'🇻🇳',r:'亞洲',hit:[107,16]},
+    '458':{c:'MY',n:'馬來西亞',f:'🇲🇾',r:'亞洲',hit:[102,4]},
+    '702':{c:'SG',n:'新加坡',f:'🇸🇬',r:'亞洲',hit:[103.8,1.35],tiny:1},
+    '360':{c:'ID',n:'印尼',f:'🇮🇩',r:'亞洲',hit:[114,-3]},
+    '608':{c:'PH',n:'菲律賓',f:'🇵🇭',r:'亞洲',hit:[122,12.5]},
+    '356':{c:'IN',n:'印度',f:'🇮🇳',r:'亞洲',hit:[79,22]},
+    '756':{c:'CH',n:'瑞士',f:'🇨🇭',r:'歐洲',hit:[8.2,46.8],tiny:1},
+    '380':{c:'IT',n:'義大利',f:'🇮🇹',r:'歐洲',hit:[12.5,42.5],tiny:1},
+    '250':{c:'FR',n:'法國',f:'🇫🇷',r:'歐洲',hit:[2.5,46.8]},
+    '276':{c:'DE',n:'德國',f:'🇩🇪',r:'歐洲',hit:[10.4,51.2]},
+    '826':{c:'GB',n:'英國',f:'🇬🇧',r:'歐洲',hit:[-2,54],tiny:1},
+    '372':{c:'IE',n:'愛爾蘭',f:'🇮🇪',r:'歐洲',hit:[-8,53]},
+    '724':{c:'ES',n:'西班牙',f:'🇪🇸',r:'歐洲',hit:[-4,40]},
+    '620':{c:'PT',n:'葡萄牙',f:'🇵🇹',r:'歐洲',hit:[-8,39.5]},
+    '528':{c:'NL',n:'荷蘭',f:'🇳🇱',r:'歐洲',hit:[5.3,52.2]},
+    '056':{c:'BE',n:'比利時',f:'🇧🇪',r:'歐洲',hit:[4.5,50.8]},
+    '040':{c:'AT',n:'奧地利',f:'🇦🇹',r:'歐洲',hit:[14.2,47.6]},
+    '203':{c:'CZ',n:'捷克',f:'🇨🇿',r:'歐洲',hit:[15.3,49.8]},
+    '616':{c:'PL',n:'波蘭',f:'🇵🇱',r:'歐洲',hit:[19.5,52.2]},
+    '352':{c:'IS',n:'冰島',f:'🇮🇸',r:'歐洲',hit:[-19,65],tiny:1},
+    '578':{c:'NO',n:'挪威',f:'🇳🇴',r:'歐洲',hit:[9,62]},
+    '752':{c:'SE',n:'瑞典',f:'🇸🇪',r:'歐洲',hit:[16,62]},
+    '246':{c:'FI',n:'芬蘭',f:'🇫🇮',r:'歐洲',hit:[26,64]},
+    '300':{c:'GR',n:'希臘',f:'🇬🇷',r:'歐洲',hit:[22,39]},
+    '643':{c:'RU',n:'俄羅斯',f:'🇷🇺',r:'歐洲',hit:[95,62]},
+    '840':{c:'US',n:'美國',f:'🇺🇸',r:'美洲',hit:[-98,39]},
+    '124':{c:'CA',n:'加拿大',f:'🇨🇦',r:'美洲',hit:[-105,56]},
+    '484':{c:'MX',n:'墨西哥',f:'🇲🇽',r:'美洲',hit:[-102,23]},
+    '076':{c:'BR',n:'巴西',f:'🇧🇷',r:'美洲',hit:[-52,-10]},
+    '604':{c:'PE',n:'秘魯',f:'🇵🇪',r:'美洲',hit:[-75,-10]},
+    '152':{c:'CL',n:'智利',f:'🇨🇱',r:'美洲',hit:[-71,-34]},
+    '032':{c:'AR',n:'阿根廷',f:'🇦🇷',r:'美洲',hit:[-64,-35]},
+    '036':{c:'AU',n:'澳洲',f:'🇦🇺',r:'大洋洲',hit:[134,-25]},
+    '554':{c:'NZ',n:'紐西蘭',f:'🇳🇿',r:'大洋洲',hit:[173,-41.5]},
+    '792':{c:'TR',n:'土耳其',f:'🇹🇷',r:'中東',hit:[35,39]},
+    '784':{c:'AE',n:'阿聯酋',f:'🇦🇪',r:'中東',hit:[55,24]},
+    '682':{c:'SA',n:'沙烏地',f:'🇸🇦',r:'中東',hit:[44,24]},
+    '818':{c:'EG',n:'埃及',f:'🇪🇬',r:'非洲',hit:[30,27]},
+    '504':{c:'MA',n:'摩洛哥',f:'🇲🇦',r:'非洲',hit:[-7,32]},
+    '710':{c:'ZA',n:'南非',f:'🇿🇦',r:'非洲',hit:[24,-28]}
+  };
+  const LIST=Object.entries(META).map(([iso,v])=>({iso,...v}));
+  const REGIONS={
+    '全部世界':{x:0,y:0,w:1000,h:470},
+    '亞洲':{x:670,y:95,w:275,h:210},
+    '歐洲':{x:435,y:35,w:190,h:150},
+    '美洲':{x:45,y:15,w:365,h:445},
+    '大洋中東非':{x:445,y:160,w:535,h:300}
+  };
+
+  let features=null,loading=false;
+
+  function decodeTopo(topo){
+    const {scale,translate}=topo.transform;
+    const arcs=topo.arcs.map(arc=>{
+      let x=0,y=0;
+      return arc.map(pt=>{
+        x+=pt[0];y+=pt[1];
+        return proj([x*scale[0]+translate[0],y*scale[1]+translate[1]]);
+      });
+    });
+    const ringToD=idxs=>{
+      const pts=[];
+      idxs.forEach(idx=>{
+        const a=idx<0?[...arcs[~idx]].reverse():arcs[idx];
+        a.forEach((p,i)=>{if(i>0||!pts.length)pts.push(p)});
+      });
+      if(!pts.length)return '';
+      let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+      for(let i=1;i<pts.length;i++){
+        const [x1,y1]=pts[i-1],[x2,y2]=pts[i];
+        d+=(Math.abs(x2-x1)>500?'M':'L')+`${x2.toFixed(1)},${y2.toFixed(1)}`;
+      }
+      return d+'Z';
+    };
+    return topo.objects.countries.geometries
+      .filter(g=>String(g.id)!=='010')
+      .map(g=>{
+        const iso=String(g.id).padStart(3,'0');
+        const polys=g.type==='Polygon'?[g.arcs]:g.type==='MultiPolygon'?g.arcs:[];
+        const d=polys.map(rings=>rings.map(ringToD).join(' ')).join(' ');
+        const m=META[iso];
+        return {iso,d,code:m?.c||('ISO_'+iso),name:m?.n||g.properties?.name||iso};
+      }).filter(f=>f.d);
+  }
+
+  async function ensureLoaded(){
+    if(features||loading)return;
+    loading=true;
+    const urls=[
+      'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json',
+      'https://unpkg.com/world-atlas@2/countries-110m.json'
+    ];
+    for(const u of urls){
+      try{
+        const res=await fetch(u);
+        if(!res.ok)continue;
+        const topo=await res.json();
+        features=decodeTopo(topo);
+        loading=false;
+        renderApp();
+        return;
+      }catch(e){}
+    }
+    loading=false;
+    features=LIST.map(w=>{
+      const [x,y]=proj(w.hit);
+      return {iso:w.iso,code:w.c,name:w.n,d:`M${(x-7).toFixed(1)},${(y-5).toFixed(1)}h14v10h-14Z`};
+    });
+    renderApp();
+  }
+
+  function getStatus(code,trips,today){
+    const meta=LIST.find(x=>x.c===code);
+    const matched=trips.filter(t=>(t.countries||[]).includes(code)||(meta&&(t.title||'').includes(meta.n)));
+    if(!matched.length)return{state:'unadded',trips:[]};
+    const active=matched.filter(t=>(t.startDate||today)<=today);
+    if(active.length)return{state:'lit',trips:active};
+    const upcoming=[...matched].sort((a,b)=>(a.startDate||'').localeCompare(b.startDate||''));
+    const nd=upcoming[0].startDate;
+    const diff=Math.max(1,Math.ceil((new Date(nd+'T00:00:00')-new Date(today+'T00:00:00'))/86400000));
+    return{state:'pending',trips:upcoming,nextDate:nd,daysLeft:diff};
+  }
+
+  function renderSvg(svgId,vb,sel,trips,today){
+    if(!features)ensureLoaded();
+    const litCnt=LIST.filter(w=>getStatus(w.c,trips,today).state==='lit').length;
+    const pendCnt=LIST.filter(w=>getStatus(w.c,trips,today).state==='pending').length;
+    const sw=LIST.find(w=>w.c===sel)||LIST[0];
+    const sst=getStatus(sw.c,trips,today);
+
+    return `
+      <svg id="${svgId}" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" preserveAspectRatio="xMidYMid meet">
+        <rect x="0" y="0" width="1000" height="470" fill="#fafaf8"/>
+        ${!features?`<text x="500" y="235" text-anchor="middle" font-size="14" font-weight="700" fill="#71717a">正在載入 Natural Earth 高精度世界地圖...</text>`:
+          features.map(f=>{
+            const isTracked=!!META[f.iso];
+            const st=isTracked?getStatus(f.code,trips,today).state:'unadded';
+            const isSel=f.code===sel;
+            const fill=st==='lit'?'var(--theme)':st==='pending'?'var(--theme-soft)':'#c5c7cd';
+            const stroke=isSel?'#18181b':st==='pending'?'var(--theme)':'rgba(255,255,255,0.65)';
+            const swid=isSel?'1.35':st==='pending'?'0.95':'0.45';
+            const click=isTracked?`onclick="pickCountry('${f.code}')"`:'';
+            return `<path class="ne-land" d="${f.d}" fill="${fill}" stroke="${stroke}" stroke-width="${swid}" stroke-linejoin="round" vector-effect="non-scaling-stroke" ${click}/>`;
+          }).join('')
+        }
+        ${LIST.filter(w=>w.tiny).map(w=>{
+          const [hx,hy]=proj(w.hit),st=getStatus(w.c,trips,today).state;
+          return `<g style="cursor:pointer" onclick="pickCountry('${w.c}')">
+            <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="12" fill="transparent"/>
+            ${st!=='unadded'?`<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="2.8" fill="${st==='lit'?'#ffffff':'var(--theme)'}" stroke="var(--theme)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`:''}
+          </g>`;
+        }).join('')}
+      </svg>
+      <div class="mhud">
+        <span>${sw.f} ${sw.n}</span>
+        <span style="color:${sst.state==='lit'?'var(--theme)':sst.state==='pending'?'var(--theme)':'var(--mt)'}">· ${sst.state==='lit'?'✦ 已點亮足跡':sst.state==='pending'?`⏳ 剩${sst.daysLeft}天出發`:'尚未加入行程'}</span>
+      </div>
+      <div class="mctrl">
+        <button type="button" class="mbtn" onclick="zoomMap(0.72)" title="放大">+</button>
+        <button type="button" class="mbtn" onclick="zoomMap(1.38)" title="縮小">−</button>
+        <button type="button" class="mbtn" onclick="setRegion('全部世界')" title="重置">重置</button>
+      </div>
+      <div class="mleg">
+        <span><b style="color:var(--theme)">●</b> 已點亮 ${litCnt} 國 &nbsp; <b style="color:var(--theme)">○</b> 待出發 ${pendCnt} 國</span>
+        <span>Natural Earth 真實海岸線</span>
+      </div>`;
+  }
+
+  return {LIST,REGIONS,proj,getStatus,renderSvg};
+})();
+
+// =========================================================================
+// 2. APPLICATION STATE & DEFAULT DATA
+// =========================================================================
+const DEFAULT_STATE={
+  theme:THEMES[0],
+  rates:{TWD:1,CHF:40,EUR:38,JPY:.215,KRW:.024,USD:32.5,THB:.92},
+  family:{
+    name:'陳家小隊',
+    budget:65000,
+    emergency:'旅平險急難救助 +886-2-2500-9119',
+    members:[
+      {id:'f1',name:'我',role:'家長',av:'🧑‍💼'},
+      {id:'f2',name:'小美',role:'家庭成員',av:'👩'}
+    ]
+  },
+  notes:{
+    JP:{y:'2026',t:'淺草雷門晨間參拜、京都紅葉與築地市場壽司'},
+    TW:{y:'2026',t:'高雄駁二藝術特區、西子灣夕陽與台北山城漫步'}
+  },
+  trips:[
+    {id:'t1',code:'JP2026',title:'東京京都🍁秋季6日',startDate:'2026-11-15',dates:'2026-11-15 起 · 6天',curr:'JPY',countries:['JP','TW'],
+      members:[{id:'m1',name:'我',av:'🧑‍💼',fam:'陳家小隊'},{id:'m2',name:'小美',av:'👩',fam:'陳家小隊'}],
+      days:[{id:'d1',num:1,date:'11/15 週日',theme:'成田抵達 · 淺草雷門散步'},{id:'d2',num:2,date:'11/16 週一',theme:'京都清水寺與嵐山紅葉'}],
+      bookings:[{id:'b1',type:'機票',title:'星宇航空 JX800 TPE ✈ NRT',code:'JX800',note:'08:30 起飛 · 托運23kg'},{id:'b2',type:'住宿',title:'京都四條河原町精品飯店',code:'JP-77412',note:'15:00 入住'}],
+      itin:[{id:'i1',day:'d1',time:'15:00',cat:'spot',title:'淺草雷門與仲見世通',loc:'東京都台東區淺草',cost:1500,curr:'JPY',note:'必吃現烤人形燒'},{id:'i2',day:'d2',time:'09:30',cat:'spot',title:'清水寺舞台賞楓',loc:'京都市東山區',cost:500,curr:'JPY',note:'早晨人潮較少'}],
+      deposits:[{id:'dp1',mid:'m1',amt:25000,curr:'TWD',note:'日幣公費首波入金'}],
+      expenses:[{id:'e1',src:'public',cat:'餐飲',title:'築地壽司大雙人午餐',amt:9600,curr:'JPY',pid:'m1',sids:['m1','m2']},{id:'e2',src:'personal',cat:'交通',title:'新幹線東京往京都車票',amt:28340,curr:'JPY',pid:'m1',sids:['m1','m2']}],
+      wishes:[{id:'w1',cat:'必吃美食',title:'AFURI 柚子鹽拉麵',city:'原宿',by:'我',votes:2,note:'炙燒叉燒加點'},{id:'w2',cat:'伴手禮',title:'NY 起司奶油脆餅',city:'東京車站',by:'小美',votes:3,note:'早上九點前排隊'}],
+      albums:[{id:'a1',name:'護照與簽證',ic:'🛂',priv:false,pin:''},{id:'a2',name:'保單與機票',ic:'🛡️',priv:false,pin:''},{id:'a3',name:'私人證件庫',ic:'🔒',priv:true,pin:'1234'}],
+      docs:[
+        {id:'dc1',aid:'a1',title:'Visit Japan Web 通關 QR',no:'VJW-9921',img:docSvg('#2b6cb0','VJW 通關碼','日本入境審查與海關 QR','已截圖離線保存'),cm:[{id:'c1',au:'我',tx:'已存好兩人份通關 QR 截圖',tm:'10:15'}]},
+        {id:'dc2',aid:'a2',title:'日本旅遊平安＋不便險保單',no:'INS-2026-8842',img:docSvg('#3b6e5c','INSURANCE 保單','海外旅遊平安險證明','含班機延誤與海外醫療'),cm:[{id:'c2',au:'小美',tx:'急難救助專線已備份',tm:'11:20'}]},
+        {id:'dc3',aid:'a3',title:'海外備用信用卡影本',no:'VISA **** 8821',img:docSvg('#1e2229','PRIVATE 私人檔案','海外緊急掛失與備用卡','密碼 1234 保護'),cm:[]}
+      ],
+      todos:[{id:'td1',title:'綁定 Apple Pay Suica 西瓜卡',done:true,cm:[{id:'tc1',au:'小美',tx:'已經儲值好 5000 日圓！',tm:'昨天'}]},{id:'td2',title:'預約京都和服體驗時段',done:false,cm:[]}],
+      lists:[{id:'fl1',name:'隨身行李',items:[{id:'fi1',tx:'行動電源與 Type-C 線',done:true},{id:'fi2',tx:'折疊購物袋',done:false}]},{id:'fl2',name:'常備藥品',items:[{id:'fi3',tx:'腸胃藥與止痛藥',done:true}]},{id:'fl3',name:'伴手禮清單',items:[{id:'fi4',tx:'京都宇治抹茶粉',done:false}]}]
+    },
+    {id:'t2',code:'C7SKHR',title:'瑞士🇨🇭義大利🇮🇹雪國12日',startDate:'2026-12-20',dates:'2026-12-20 起 · 12天',curr:'CHF',countries:['CH','IT'],
+      members:[{id:'m1',name:'我',av:'🧑‍💼',fam:'陳家小隊'},{id:'m2',name:'小美',av:'👩',fam:'陳家小隊'},{id:'m3',name:'阿哲',av:'🧔',fam:'林家小隊'}],
+      days:[{id:'d1',num:1,date:'12/20 週日',theme:'抵達蘇黎世 · 萊茵瀑布'},{id:'d2',num:2,date:'12/21 週一',theme:'少女峰與厄希嫩湖雪景'}],
+      bookings:[{id:'b1',type:'機票',title:'阿提哈德航空 TPE ✈ ZRH',code:'EY899',note:'托運25kg · 手提7kg'},{id:'b2',type:'住宿',title:'策馬特景觀木屋',code:'AB-948271',note:'15:00入住'}],
+      itin:[{id:'i1',day:'d1',time:'09:00',cat:'transport',title:'蘇黎世機場快線',loc:'Zürich Flughafen',cost:20,curr:'CHF',note:'持 Swiss Pass'},{id:'i2',day:'d1',time:'14:00',cat:'spot',title:'萊茵瀑布遊船',loc:'Rheinfall',cost:22.5,curr:'CHF',note:'登岩台觀景'},{id:'i3',day:'d2',time:'09:30',cat:'spot',title:'厄希嫩湖雪地健行',loc:'Oeschinensee',cost:34,curr:'CHF',note:'山景纜車'}],
+      deposits:[{id:'dp1',mid:'m1',amt:45000,curr:'TWD',note:'出發前首波公費'}],
+      expenses:[{id:'e1',src:'public',cat:'交通',title:'Swiss Travel Pass 聯票',amt:420,curr:'CHF',pid:'m1',sids:['m1','m2','m3']},{id:'e2',src:'personal',cat:'餐飲',title:'蘇黎世起司火鍋晚餐',amt:135,curr:'CHF',pid:'m1',sids:['m1','m2','m3']}],
+      wishes:[{id:'w1',cat:'必吃美食',title:'Venchi 義式手工冰淇淋',city:'羅馬',by:'小美',votes:3,note:'必點開心果與黑巧口味'},{id:'w2',cat:'伴手禮',title:'Läderach 瑞士手工巧克力',city:'蘇黎世',by:'我',votes:2,note:'榛果黑巧克力片'}],
+      albums:[{id:'a1',name:'護照與簽證',ic:'🛂',priv:false,pin:''},{id:'a2',name:'保單與機票',ic:'🛡️',priv:false,pin:''},{id:'a3',name:'私人證件庫',ic:'🔒',priv:true,pin:'1234'}],
+      docs:[
+        {id:'dc1',aid:'a1',title:'護照資料頁備份',no:'P38492011',img:docSvg('#2b6cb0','PASSPORT 護照','中華民國護照備份','效期至 2033/08 · 遺失補辦用'),cm:[{id:'c1',au:'我',tx:'已與實體護照分開放隨身包',tm:'10:15'}]},
+        {id:'dc2',aid:'a2',title:'歐洲申根旅平險保單',no:'INS-2026-8842',img:docSvg('#3b6e5c','INSURANCE 保單','申根旅遊平安＋不便險','含班機延誤與海外醫療'),cm:[]}
+      ],
+      todos:[{id:'td1',title:'購買歐洲多國 eSIM 網卡',done:true,cm:[{id:'tc1',au:'阿哲',tx:'已買好3人份15天吃到飽！',tm:'昨天'}]}],
+      lists:[{id:'fl1',name:'隨身行李',items:[{id:'fi1',tx:'防水防滑雪靴',done:true}]}]
+    }
+  ]
+};
+
+function docSvg(col,badge,t1,t2){
+  const s=`<svg xmlns="http://www.w3.org/2000/svg" width="520" height="280"><rect width="520" height="280" rx="22" fill="#f7f6f2"/><rect x="18" y="18" width="484" height="244" rx="16" fill="#fff" stroke="#e4e2da" stroke-width="2"/><rect x="38" y="38" width="136" height="28" rx="14" fill="${col}"/><text x="106" y="57" font-family="sans-serif" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">${badge}</text><text x="38" y="114" font-family="sans-serif" font-size="24" font-weight="bold" fill="#18181b">${t1}</text><text x="38" y="150" font-family="sans-serif" font-size="15" fill="#71717a">${t2}</text><rect x="38" y="192" width="444" height="44" rx="12" fill="#f5f4ef"/><text x="54" y="219" font-family="sans-serif" font-size="13" font-weight="bold" fill="${col}">VERIFIED · 離線證件保險庫</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+}
+
+let S=(()=>{
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY)||LEGACY_KEYS.map(k=>localStorage.getItem(k)).find(Boolean);
+    if(raw){
+      const parsed=JSON.parse(raw);
+      if(parsed&&Array.isArray(parsed.trips)&&parsed.trips.length){
+        if(!parsed.family)parsed.family=JSON.parse(JSON.stringify(DEFAULT_STATE.family));
+        if(!Array.isArray(parsed.family.members))parsed.family.members=JSON.parse(JSON.stringify(DEFAULT_STATE.family.members));
+        return parsed;
+      }
+    }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+})();
+
+let UI={
+  activeTab:'home',
+  tripId:S.trips[0].id,
+  dayId:null,
+  itinCat:'all',
+  bookingsOpen:false,
+  affairsSub:'expense',
+  region:'全部世界',
+  vb:{x:0,y:0,w:1000,h:470},
+  continent:'全部',
+  searchCountry:'',
+  selectedCountry:'JP',
+  fullscreenMap:false,
+  expenseMode:'member',
+  expenseBreakdown:false,
+  wishCat:'全部',
+  albumId:'all',
+  unlockedAlbums:{},
+  docAuthors:{},
+  todoAuthors:{},
+  flexListId:null
+};
+
+const saveState=()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(S))}catch(e){showToast('儲存空間已滿')}};
+const currentTrip=()=>S.trips.find(t=>t.id===UI.tripId)||S.trips[0];
+const toTwd=(amt,curr)=>Math.round((+amt||0)*(S.rates[curr]||1));
+const fromTwd=(twdVal,curr)=>curr==='TWD'?Math.round(twdVal).toLocaleString():(twdVal/(S.rates[curr]||1)).toFixed(1);
+const TODAY='2026-12-02';
+const getTripStartDate=t=>t.startDate||(t.dates?.match(/\d{4}-\d{2}-\d{2}/)||[TODAY])[0];
+
+function showToast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+function updatePwaIcon(){
+  try{
+    const c=document.createElement('canvas');c.width=180;c.height=180;
+    const x=c.getContext('2d');
+    x.fillStyle=S.theme.h;x.beginPath();x.roundRect(0,0,180,180,42);x.fill();
+    x.fillStyle='#ffffff';
+    x.beginPath();x.arc(90,74,34,Math.PI,0,false);x.lineTo(124,92);x.quadraticCurveTo(90,102,56,92);x.closePath();x.fill();
+    x.strokeStyle='#ffffff';x.lineWidth=8;x.lineCap='round';
+    [66,82,98,114].forEach((tx,i)=>{
+      x.beginPath();x.moveTo(tx,94);x.quadraticCurveTo(tx+(i<2?-8:8),114,tx+(i<2?-12:12),130);x.stroke();
+    });
+    x.fillStyle=S.theme.h;
+    x.beginPath();x.arc(78,74,4.5,0,Math.PI*2);x.arc(102,74,4.5,0,Math.PI*2);x.fill();
+    const url=c.toDataURL('image/png');
+    document.getElementById('apple-icon').href=url;
+    document.getElementById('meta-tc').content=S.theme.h;
+    const mf={name:'Trip Tako · 旅途庶務',short_name:'Trip Tako',start_url:'.',display:'standalone',background_color:'#f6f5f0',theme_color:S.theme.h,icons:[{src:url,sizes:'180x180',type:'image/png'}]};
+    document.getElementById('app-manifest').href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(mf));
+  }catch(e){}
+}
+
+function applyTheme(){
+  const r=document.documentElement.style;
+  r.setProperty('--theme',S.theme.h);
+  r.setProperty('--theme-soft',S.theme.s);
+  r.setProperty('--theme-border',S.theme.b||S.theme.s);
+  updatePwaIcon();
+}
+
+// Strict Tab Switching Controller
+function switchTab(tabName,tripId){
+  if(tripId)UI.tripId=tripId;
+  UI.activeTab=String(tabName);
+  const appEl=document.getElementById('app');
+  appEl.classList.remove('view-anim');
+  void appEl.offsetWidth;
+  appEl.classList.add('view-anim');
+  renderApp();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderBottomNav(){
+  const navItems=[
+    ['home','主頁','<path d="M4 4l5 5M9 4L4 9"/><polygon points="17.5,3.5 21,9.5 14,9.5"/><circle cx="6.5" cy="17.5" r="3"/><rect x="14.5" y="14.5" width="6" height="6" rx="1.2"/>'],
+    ['itinerary','行程','<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],
+    ['affairs','庶務','<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/><path d="M9 11l2 2 4-4"/><path d="M9 16h6"/>'],
+    ['settings','設定','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>']
+  ];
+  document.getElementById('nav').innerHTML=navItems.map(([key,label,svg])=>`
+    <button type="button" class="ntab ${UI.activeTab===key?'act':''}" onclick="switchTab('${key}')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>
+      <span>${label}</span>
+    </button>
+  `).join('');
+}
+
+function renderApp(){
+  applyTheme();
+  renderBottomNav();
+  renderFullscreenMap();
+  const appEl=document.getElementById('app');
+  switch(UI.activeTab){
+    case 'home':
+      appEl.innerHTML=renderHome();
+      bindNaturalMap('nmap','nsvg');
+      break;
+    case 'itinerary':
+      appEl.innerHTML=renderItinerary();
+      break;
+    case 'affairs':
+      appEl.innerHTML=renderAffairs();
+      break;
+    case 'settings':
+      appEl.innerHTML=renderSettings();
+      break;
+    default:
+      UI.activeTab='home';
+      appEl.innerHTML=renderHome();
+      bindNaturalMap('nmap','nsvg');
+  }
+}
+
+// =========================================================================
+// 3. TAB 1: HOME (`renderHome()` — NO Companion List)
+// =========================================================================
+function renderCountryDetailCard(sw,sst,nt){
+  return `<div class="box" style="margin-bottom:0">
+    <div class="rb">
+      <span style="font-size:15px;font-weight:800">${sw.f} ${sw.n} <span style="font-size:12px;color:var(--mt);font-weight:600">· ${sw.r}</span></span>
+      ${sst.state==='lit'?`<span class="tag">✦ 已達出發日・已點亮</span>`:sst.state==='pending'?`<span class="tag">⏳ 還有 ${sst.daysLeft} 天出發</span>`:`<span class="tag tag-lock">尚未加入行程</span>`}
+    </div>
+    ${sst.state==='lit'?`
+      <div style="font-size:12px;color:var(--theme);font-weight:700;margin-top:6px">解鎖旅程：${sst.trips.map(x=>`${x.title}（${getTripStartDate(x)}）`).join('、')}</div>
+      <div class="g2 mt8"><input class="inp" style="background:#fff;padding:7px 10px" value="${nt.y}" placeholder="旅遊年份" onchange="setCountryNote('${sw.c}','y',this.value)"><input class="inp" style="background:#fff;padding:7px 10px" value="${nt.t}" placeholder="寫下當地足跡回憶..." onchange="setCountryNote('${sw.c}','t',this.value)"></div>
+    `:sst.state==='pending'?`
+      <div style="font-size:12px;color:var(--mt);margin-top:6px">已排入「<b>${sst.trips[0].title}</b>」，將於出發日 <b>${sst.nextDate}</b> 自動解鎖點亮！</div>
+    `:`
+      <div class="rb mt8">
+        <span style="font-size:12px;color:var(--mt)">須先將「${sw.n}」加入行程，並抵達出發日後才可點亮。</span>
+        <button type="button" class="btn bth bsm" style="white-space:nowrap" onclick="UI.fullscreenMap=false;renderApp();modalNewTrip('${sw.c}')">+ 建立前往該國行程</button>
+      </div>
+    `}
+  </div>`;
+}
+
+function renderHome(){
+  const W=NaturalEarthMap.LIST;
+  const lit=W.filter(w=>NaturalEarthMap.getStatus(w.c,S.trips,TODAY).state==='lit');
+  const totalDays=S.trips.reduce((s,t)=>s+t.days.length,0);
+  const filteredCountries=W.filter(w=>(UI.continent==='全部'||w.r===UI.continent)&&(!UI.searchCountry||w.n.includes(UI.searchCountry)||w.c.toLowerCase().includes(UI.searchCountry.toLowerCase())));
+  const sw=W.find(w=>w.c===UI.selectedCountry)||W[0];
+  const sst=NaturalEarthMap.getStatus(sw.c,S.trips,TODAY);
+  const nt=S.notes[sw.c]||{y:'2026',t:''};
+  const contStats=['亞洲','歐洲','美洲','大洋洲'].map(rg=>{
+    const all=W.filter(w=>w.r===rg),done=all.filter(w=>NaturalEarthMap.getStatus(w.c,S.trips,TODAY).state==='lit');
+    return {rg,done:done.length,tot:all.length,pct:Math.round(done.length/Math.max(1,all.length)*100)};
+  });
+
+  return `
+  <section class="card">
+    <div class="shdr"><h2 class="stitle">旅遊護照統計</h2><span class="sbar"></span></div>
+    <div class="sgrid">
+      <div class="sbox"><div class="snum">${lit.length}</div><div class="slbl">已點亮國家</div></div>
+      <div class="sbox"><div class="snum">${S.trips.length}</div><div class="slbl">規劃旅程</div></div>
+      <div class="sbox"><div class="snum">${totalDays}</div><div class="slbl">總旅遊天數</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="shdr"><h2 class="stitle">世界足跡點亮地圖</h2><span class="sbar"></span><button type="button" class="btn bsf bsm" onclick="UI.fullscreenMap=true;renderApp()">全螢幕</button></div>
+    <p class="note">須先建立行程並抵達出發日後才可點亮；可拖曳或縮放檢視全球國界。</p>
+    <div class="prow">${Object.keys(NaturalEarthMap.REGIONS).map(rg=>`<button type="button" class="pill ${UI.region===rg?'act':''}" onclick="setRegion('${rg}')">${rg}</button>`).join('')}</div>
+
+    <div id="nmap" class="nmap">${NaturalEarthMap.renderSvg('nsvg',UI.vb,UI.selectedCountry,S.trips,TODAY)}</div>
+
+    <div class="g2" style="margin-bottom:10px">
+      ${contStats.map(c=>`<div style="background:#f8f7f3;border:1px solid var(--bd);border-radius:14px;padding:8px 10px"><div class="rb" style="font-size:11px;font-weight:700"><span>${c.rg}</span><span style="color:var(--theme)">${c.done}/${c.tot} 國</span></div><div class="ptrack" style="height:5px;margin:4px 0 0"><div class="pfill" style="width:${c.pct}%"></div></div></div>`).join('')}
+    </div>
+
+    <input class="inp" style="margin-bottom:10px" placeholder="搜尋國家或地區（如：台灣、日本、瑞士、義大利）" value="${UI.searchCountry}" oninput="UI.searchCountry=this.value.trim();renderApp()">
+    <div class="prow">${['全部','亞洲','歐洲','美洲','中東','非洲','大洋洲'].map(r=>`<button type="button" class="pill ${UI.continent===r?'dk':''}" onclick="UI.continent='${r}';renderApp()">${r}</button>`).join('')}</div>
+    <div class="prow">${filteredCountries.map(w=>{
+      const cst=NaturalEarthMap.getStatus(w.c,S.trips,TODAY).state;
+      const cls=cst==='lit'?'act':cst==='pending'?'pend':'';
+      const ic=cst==='lit'?'✦ ':cst==='pending'?'⏳ ':'';
+      return `<button type="button" class="pill ${cls}" onclick="focusCountry('${w.c}')">${ic}${w.f} ${w.n}</button>`;
+    }).join('')}</div>
+
+    ${renderCountryDetailCard(sw,sst,nt)}
+  </section>
+
+  <section class="card">
+    <div class="shdr"><h2 class="stitle">我的旅程清單</h2><span class="sbar"></span><button type="button" class="btn bth bsm" onclick="modalNewTrip()">+ 新行程</button></div>
+    ${S.trips.map(t=>{
+      const started=getTripStartDate(t)<=TODAY;
+      return `<div class="box rb" style="cursor:pointer" onclick="switchTab('itinerary','${t.id}')">
+        <div>
+          <div class="rg"><span class="tag">${t.code}</span><span class="tag" style="${started?'':'background:#efeee8;color:#71717a'}">${started?'✦ 已點亮':'⏳ 待出發'}</span></div>
+          <div style="font-size:15px;font-weight:800;margin-top:4px">${t.title}</div>
+          <div style="font-size:12px;color:var(--mt)">${t.dates} · ${t.members.length}人</div>
+        </div>
+        <span style="font-size:13px;font-weight:800;color:var(--theme)">進入 →</span>
+      </div>`;
+    }).join('')}
+  </section>`;
+}
+
+function renderFullscreenMap(){
+  const el=document.getElementById('fsmap');
+  if(!UI.fullscreenMap){el.classList.remove('open');el.innerHTML='';return}
+  el.classList.add('open');
+  const W=NaturalEarthMap.LIST;
+  const sw=W.find(w=>w.c===UI.selectedCountry)||W[0];
+  const sst=NaturalEarthMap.getStatus(sw.c,S.trips,TODAY);
+  const nt=S.notes[sw.c]||{y:'2026',t:''};
+  el.innerHTML=`
+    <div class="rb" style="margin-bottom:12px;padding-left:52px">
+      <div class="brand"><span class="dot"></span><span>世界足跡點亮地圖</span></div>
+      <button type="button" class="btn bot bsm" onclick="UI.fullscreenMap=false;renderApp()">關閉 ✕</button>
+    </div>
+    <div class="prow">${Object.keys(NaturalEarthMap.REGIONS).map(rg=>`<button type="button" class="pill ${UI.region===rg?'act':''}" onclick="setRegion('${rg}')">${rg}</button>`).join('')}</div>
+    <div id="fs-nmap" class="nmap" style="flex:1;min-height:260px">${NaturalEarthMap.renderSvg('fs-nsvg',UI.vb,UI.selectedCountry,S.trips,TODAY)}</div>
+    ${renderCountryDetailCard(sw,sst,nt)}`;
+  bindNaturalMap('fs-nmap','fs-nsvg');
+}
+
+function setCountryNote(c,k,v){if(!S.notes[c])S.notes[c]={y:'2026',t:''};S.notes[c][k]=v;saveState();showToast('已儲存足跡筆記')}
+function setRegion(rg){UI.region=rg;UI.vb={...NaturalEarthMap.REGIONS[rg]};renderApp()}
+function clampVb(){
+  UI.vb.w=Math.max(95,Math.min(1000,UI.vb.w));
+  UI.vb.h=UI.vb.w*0.47;
+  UI.vb.x=Math.max(-30,Math.min(1030-UI.vb.w,UI.vb.x));
+  UI.vb.y=Math.max(-15,Math.min(485-UI.vb.h,UI.vb.y));
+}
+function zoomMap(f){
+  const cx=UI.vb.x+UI.vb.w/2,cy=UI.vb.y+UI.vb.h/2;
+  UI.vb.w*=f;clampVb();UI.vb.x=cx-UI.vb.w/2;UI.vb.y=cy-UI.vb.h/2;clampVb();
+  ['nsvg','fs-nsvg'].forEach(id=>{const s=document.getElementById(id);if(s)s.setAttribute('viewBox',`${UI.vb.x} ${UI.vb.y} ${UI.vb.w} ${UI.vb.h}`)});
+}
+function focusCountry(c){
+  UI.selectedCountry=c;const w=NaturalEarthMap.LIST.find(x=>x.c===c);
+  if(w){const [hx,hy]=NaturalEarthMap.proj(w.hit);UI.vb.w=300;UI.vb.h=141;UI.vb.x=hx-150;UI.vb.y=hy-70.5;clampVb()}
+  renderApp();
+}
+let wdrag=false,wmoved=false,wd0={x:0,y:0,vx:0,vy:0},wpinch=0;
+function pickCountry(c){if(wmoved)return;UI.selectedCountry=c;renderApp()}
+function bindNaturalMap(boxId,svgId){
+  const box=document.getElementById(boxId),svg=document.getElementById(svgId);
+  if(!box||!svg)return;
+  const upd=()=>svg.setAttribute('viewBox',`${UI.vb.x} ${UI.vb.y} ${UI.vb.w} ${UI.vb.h}`);
+  box.onmousedown=e=>{wdrag=true;wmoved=false;wd0={x:e.clientX,y:e.clientY,vx:UI.vb.x,vy:UI.vb.y}};
+  window.onmousemove=e=>{
+    if(!wdrag)return;const dx=e.clientX-wd0.x,dy=e.clientY-wd0.y;
+    if(Math.abs(dx)>4||Math.abs(dy)>4)wmoved=true;
+    UI.vb.x=wd0.vx-dx*(UI.vb.w/box.clientWidth);UI.vb.y=wd0.vy-dy*(UI.vb.h/box.clientHeight);clampVb();upd();
+  };
+  window.onmouseup=()=>wdrag=false;
+  box.onwheel=e=>{e.preventDefault();zoomMap(e.deltaY>0?1.2:0.82)};
+  box.ontouchstart=e=>{
+    if(e.touches.length===1){wdrag=true;wmoved=false;wd0={x:e.touches[0].clientX,y:e.touches[0].clientY,vx:UI.vb.x,vy:UI.vb.y}}
+    else if(e.touches.length===2){wdrag=false;wpinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)}
+  };
+  box.ontouchmove=e=>{
+    if(e.touches.length===1&&wdrag){
+      e.preventDefault();const dx=e.touches[0].clientX-wd0.x,dy=e.touches[0].clientY-wd0.y;
+      if(Math.abs(dx)>4||Math.abs(dy)>4)wmoved=true;
+      UI.vb.x=wd0.vx-dx*(UI.vb.w/box.clientWidth);UI.vb.y=wd0.vy-dy*(UI.vb.h/box.clientHeight);clampVb();upd();
+    }else if(e.touches.length===2&&wpinch>0){
+      e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+      zoomMap(wpinch/d);wpinch=d;
+    }
+  };
+  box.ontouchend=()=>{wdrag=false;wpinch=0};
+}
+
+// =========================================================================
+// 4. TAB 2: ITINERARY (`renderItinerary()`)
+// =========================================================================
+function renderItinerary(){
+  const t=currentTrip();
+  if(!UI.dayId||!t.days.some(d=>d.id===UI.dayId))UI.dayId=t.days[0]?.id;
+  const cd=t.days.find(d=>d.id===UI.dayId)||t.days[0];
+  const cats=[['all','全部'],['food','美食'],['spot','探索'],['shop','購物'],['transport','交通'],['stay','住宿']];
+  const items=(t.itin||[]).filter(i=>i.day===cd?.id&&(UI.itinCat==='all'||i.cat===UI.itinCat)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  const destNames=(t.countries||[]).map(c=>NaturalEarthMap.LIST.find(x=>x.c===c)).filter(Boolean).map(x=>`${x.f}${x.n}`).join('、');
+
+  return `
+  <section class="card">
+    <div class="prow">${S.trips.map(x=>`<button type="button" class="pill ${x.id===t.id?'act':''}" onclick="switchTab('itinerary','${x.id}')">${x.title}</button>`).join('')}</div>
+    <div class="rb" style="margin-bottom:8px">
+      <div>
+        <div style="font-size:16px;font-weight:800">${t.title}</div>
+        <div style="font-size:12px;color:var(--mt)">出發日：<b>${getTripStartDate(t)}</b> · ${destNames||'未設定國家'}</div>
+      </div>
+      <button type="button" class="btn bsf bsm" style="white-space:nowrap" onclick="modalLineShare()">LINE 分享</button>
+    </div>
+    <div class="rb" style="margin-bottom:10px">
+      <span class="tag">代碼 ${t.code}</span>
+      <button type="button" class="btn bot bsm" onclick="modalTripCountries()">編輯國家 / 出發日</button>
+    </div>
+    <div class="prow">${t.days.map(d=>`<button type="button" class="pill ${d.id===cd?.id?'act':''}" onclick="UI.dayId='${d.id}';renderApp()">Day ${d.num} · ${d.date}</button>`).join('')}<button type="button" class="pill" onclick="addTripDay()">+ 天數</button></div>
+    <div class="box" style="margin-bottom:0">
+      <div class="rb" style="cursor:pointer" onclick="UI.bookingsOpen=!UI.bookingsOpen;renderApp()"><span style="font-size:13px;font-weight:800">預訂資訊匣（機票 / 住宿 / 交通）</span><span style="font-size:12px;font-weight:700;color:var(--theme)">${UI.bookingsOpen?'收合 ▲':`展開 (${t.bookings.length}) ▼`}</span></div>
+      ${UI.bookingsOpen?`<div class="mt8">${t.bookings.map(b=>`<div style="background:#fff;border-radius:12px;padding:10px;margin-bottom:8px;border:1px solid var(--bd)"><div class="rb"><span class="tag">${b.type}</span><button type="button" class="btn bot bsm" onclick="copyText('${b.code}')">複製 ${b.code}</button></div><div style="font-size:13px;font-weight:800;margin-top:4px">${b.title}</div><div style="font-size:11px;color:var(--mt)">${b.note}</div></div>`).join('')}<button type="button" class="btn bot bsm blk" onclick="modalNewBooking()">+ 新增預訂代號</button></div>`:''}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="shdr"><h2 class="stitle">Day ${cd?.num} 行程表</h2><span class="sbar"></span><button type="button" class="btn bth bsm" onclick="modalNewItinItem()">+ 新增</button></div>
+    <div style="font-size:12px;font-weight:700;color:var(--theme);margin-bottom:10px">當日主題：${cd?.theme||'自由探索'}</div>
+    <div class="prow">${cats.map(([k,l])=>`<button type="button" class="pill ${UI.itinCat===k?'dk':''}" onclick="UI.itinCat='${k}';renderApp()">${l}</button>`).join('')}</div>
+    ${!items.length?`<div class="box" style="text-align:center;color:var(--mt);font-size:13px">尚無行程項目，點擊右上角「+ 新增」</div>`:items.map(i=>`
+      <div class="box">
+        <div class="rb"><div class="rg"><span class="tag" style="background:var(--theme);color:#fff">${i.time}</span><span class="tag">${(cats.find(c=>c[0]===i.cat)||['','探索'])[1]}</span></div><button type="button" style="border:none;background:none;color:var(--mt);font-size:12px;cursor:pointer" onclick="deleteItinItem('${i.id}')">刪除</button></div>
+        <div style="font-size:15px;font-weight:800;margin-top:6px">${i.title}</div>
+        <div style="font-size:12px;color:var(--mt)">📍 ${i.loc||'未指定地點'}</div>
+        ${i.note?`<div style="font-size:12px;margin-top:5px">${i.note}</div>`:''}
+        ${+i.cost>0?`<div style="font-size:12px;font-weight:800;color:var(--theme);margin-top:5px">預估花費：${i.curr} ${i.cost}（≈ NT$ ${toTwd(i.cost,i.curr).toLocaleString()}）</div>`:''}
+      </div>`).join('')}
+  </section>`;
+}
+function addTripDay(){const t=currentTrip(),n=t.days.length+1,id='d'+Date.now();t.days.push({id,num:n,date:`第${n}日`,theme:'自由探索'});UI.dayId=id;saveState();renderApp()}
+function deleteItinItem(id){const t=currentTrip();t.itin=t.itin.filter(x=>x.id!==id);saveState();renderApp();showToast('已刪除行程')}
+function copyText(s){const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(a);showToast('已複製到剪貼簿')}
+
+function modalTripCountries(){
+  const t=currentTrip();
+  openModal('編輯出發日與目的地國家',`<div style="display:flex;flex-direction:column;gap:10px">
+    <label style="font-size:12px;font-weight:700">出發日期（抵達當日即自動解鎖點亮地圖）</label>
+    <input id="ed-sd" class="inp" type="date" value="${getTripStartDate(t)}">
+    <label style="font-size:12px;font-weight:700">勾選此行程前往的國家（可多選）</label>
+    <div style="max-height:210px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f8f7f3;padding:10px;border-radius:14px">
+      ${NaturalEarthMap.LIST.map(c=>`<label class="rg" style="font-size:12px;font-weight:700"><input type="checkbox" class="ed-c" value="${c.c}" ${(t.countries||[]).includes(c.c)?'checked':''}> ${c.f} ${c.n}</label>`).join('')}
+    </div>
+    <button type="button" class="btn bth blk" onclick="saveTripCountries()">儲存並同步地圖</button>
+  </div>`);
+}
+function saveTripCountries(){
+  const t=currentTrip(),sd=document.getElementById('ed-sd').value||TODAY;
+  const cs=[...document.querySelectorAll('.ed-c:checked')].map(el=>el.value);
+  if(!cs.length)return showToast('請至少選擇一個國家');
+  t.startDate=sd;t.dates=`${sd} 起 · ${t.days.length}天`;t.countries=cs;
+  saveState();closeModal();renderApp();
+  showToast(sd<=TODAY?'✨ 已達出發日，對應國家地圖已點亮！':'⏳ 已更新行程，將於出發日自動點亮！');
+}
+
+function modalLineShare(){
+  const t=currentTrip(),lines=[`【${t.title}】(${t.dates}) 代碼:${t.code}`,''];
+  t.days.forEach(d=>{lines.push(`📅 Day ${d.num} (${d.date}) ${d.theme}`);const di=t.itin.filter(i=>i.day===d.id);lines.push(di.length?di.map(i=>`  ・${i.time} ${i.title}`).join('\n'):'  ・自由活動');lines.push('')});
+  lines.push('— 由 Trip Tako 旅途庶務匯出');
+  const txt=lines.join('\n');copyText(txt);
+  openModal('LINE 純文字行程分享',`<p class="note">已自動複製純文字，可直接貼上群組：</p><textarea class="ta" rows="9" readonly>${txt}</textarea><button type="button" class="btn bth blk mt8" onclick="copyText(this.previousElementSibling.value)">再次複製</button>`);
+}
+
+// =========================================================================
+// 5. TAB 3: TRAVEL AFFAIRS (`renderAffairs()` — 4 Distinct Sub-tabs)
+// =========================================================================
+function renderAffairs(){
+  const t=currentTrip();
+  const subTabs=[
+    ['expense','分帳記帳'],
+    ['wishlist','許願池'],
+    ['docs','文件相簿'],
+    ['todos','代辦與清單']
+  ];
+  let subContent='';
+  if(UI.affairsSub==='expense')subContent=renderAffairsExpense(t);
+  else if(UI.affairsSub==='wishlist')subContent=renderAffairsWishlist(t);
+  else if(UI.affairsSub==='docs')subContent=renderAffairsDocs(t);
+  else subContent=renderAffairsTodos(t);
+
+  return `
+  <section class="card" style="padding-bottom:12px">
+    <div class="shdr"><h2 class="stitle">旅途庶務</h2><span class="sbar"></span><button type="button" class="btn bsf bsm" onclick="switchTab('settings')">🏠 ${S.family.name}</button></div>
+    <select class="sel" style="font-weight:800;margin-bottom:12px" onchange="switchTab('affairs',this.value)">${S.trips.map(x=>`<option value="${x.id}" ${x.id===t.id?'selected':''}>${x.title}</option>`).join('')}</select>
+    <div class="subbar">${subTabs.map(([k,l])=>`<button type="button" class="subbtn ${UI.affairsSub===k?'act':''}" onclick="UI.affairsSub='${k}';renderApp()">${l}</button>`).join('')}</div>
+  </section>
+  ${subContent}`;
+}
+
+function renderAffairsExpense(t){
+  const cur=t.curr||'CHF',ms=t.members||[],cnt=Math.max(1,ms.length);
+  const depT=t.deposits.reduce((s,d)=>s+toTwd(d.amt,d.curr),0);
+  const pubT=t.expenses.filter(e=>e.src==='public').reduce((s,e)=>s+toTwd(e.amt,e.curr),0);
+  const balT=depT-pubT;
+  const estEach=Math.round(t.itin.reduce((s,i)=>s+toTwd(i.cost,i.curr||cur),0)/cnt);
+  const pubEach=Math.round(pubT/cnt);
+  const net={},sh={};ms.forEach(m=>{net[m.id]=0;sh[m.id]=0});
+  t.expenses.forEach(e=>{if(e.src==='personal'){const v=toTwd(e.amt,e.curr);if(net[e.pid]!=null)net[e.pid]+=v;const vs=(e.sids||[]).filter(id=>net[id]!=null),ea=vs.length?v/vs.length:0;vs.forEach(id=>{net[id]-=ea;sh[id]+=ea})}});
+  const bgt=S.family.budget||65000;
+  const stats=ms.map(m=>{const tot=Math.round(sh[m.id])+pubEach+estEach;return{...m,fam:m.fam||'個人出發',tot,net:Math.round(net[m.id]),pct:Math.min(100,Math.round(tot/Math.max(1,bgt)*100))}});
+  const fams={};stats.forEach(s=>{if(!fams[s.fam])fams[s.fam]={fn:s.fam,ns:[],tot:0,net:0};fams[s.fam].ns.push(s.name);fams[s.fam].tot+=s.tot;fams[s.fam].net+=s.net});
+
+  return `
+  <section class="card">
+    <div class="shdr"><h2 class="stitle">旅遊公費池</h2><span class="sbar"></span><button type="button" class="btn bth bsm" onclick="modalDeposit()">+ 存入公費</button></div>
+    <div style="background:var(--theme-soft);border-radius:18px;padding:14px">
+      <div class="rb"><div><div style="font-size:12px;color:#52525b">公費目前餘額</div><div style="font-size:23px;font-weight:800;color:${balT>=0?'var(--theme)':'#dc2626'}">NT$ ${balT.toLocaleString()}</div></div><div style="text-align:right"><div style="font-size:11px;color:#52525b">當地貨幣</div><div style="font-size:15px;font-weight:800">${cur} ${fromTwd(balT,cur)}</div></div></div>
+      <div class="g2 mt8" style="font-size:12px;padding-top:8px;border-top:1px solid rgba(0,0,0,.06)"><div>累積存入：<b>NT$ ${depT.toLocaleString()}</b></div><div style="text-align:right">公費已支：<b>NT$ ${pubT.toLocaleString()}</b></div></div>
+    </div>
+    ${t.deposits.length?`<div class="mt8" style="font-size:11px;color:var(--mt)">最近入金：${t.deposits.map(d=>`${(ms.find(m=>m.id===d.mid)?.name||'成員')}存入 ${d.curr} ${d.amt.toLocaleString()}`).join(' · ')}</div>`:''}
+  </section>
+
+  <section class="card">
+    <div class="shdr"><h2 class="stitle">成員預估消費預覽</h2><span class="sbar"></span></div>
+    <div class="rb" style="margin-bottom:10px">
+      <div style="display:inline-flex;background:#efeee8;padding:4px;border-radius:999px;gap:4px">
+        <button type="button" class="pill ${UI.expenseMode==='member'?'act':''}" style="border:none;padding:5px 12px" onclick="UI.expenseMode='member';renderApp()">按個人預覽</button>
+        <button type="button" class="pill ${UI.expenseMode==='family'?'act':''}" style="border:none;padding:5px 12px" onclick="UI.expenseMode='family';renderApp()">按家庭預覽</button>
+      </div>
+      <button type="button" class="btn bsf bsm" onclick="UI.expenseBreakdown=!UI.expenseBreakdown;renderApp()">${UI.expenseBreakdown?'收合明細':'構成明細'}</button>
+    </div>
+    ${UI.expenseMode==='member'?stats.map(s=>`
+      <div class="box">
+        <div class="rb"><div><div class="rg"><b>${s.av||'🧑'} ${s.name}</b><span class="tag">${s.fam}</span></div><div style="font-size:11px;font-weight:700;margin-top:3px;color:${s.net>=0?'#15803d':'#dc2626'}">${s.net>=0?`應收 NT$ ${s.net.toLocaleString()}`:`應付 NT$ ${Math.abs(s.net).toLocaleString()}`}</div></div><div style="text-align:right"><div style="font-size:15px;font-weight:800">NT$ ${s.tot.toLocaleString()}</div><div style="font-size:11px;color:var(--mt)">≈ ${cur} ${fromTwd(s.tot,cur)}</div></div></div>
+        <div class="ptrack"><div class="pfill" style="width:${s.pct}%"></div></div>
+        ${UI.expenseBreakdown?`<div style="font-size:11px;color:var(--mt);padding-top:4px">已記帳分攤 NT$${Math.round(sh[s.id]).toLocaleString()} + 公費均攤 NT$${pubEach.toLocaleString()} + 行程預估 NT$${estEach.toLocaleString()}（預算 ${s.pct}%）</div>`:''}
+      </div>`).join(''):Object.values(fams).map(f=>`
+      <div class="box">
+        <div class="rb"><div><b>🏠 ${f.fn}（${f.ns.length}人）</b><div style="font-size:11px;color:var(--mt)">${f.ns.join('、')}</div></div><div style="text-align:right"><div style="font-size:15px;font-weight:800;color:var(--theme)">NT$ ${f.tot.toLocaleString()}</div><div style="font-size:11px;color:${f.net>=0?'#15803d':'#dc2626'}">${f.net>=0?`家庭應收 NT$${f.net.toLocaleString()}`:`家庭應付 NT$${Math.abs(f.net).toLocaleString()}`}</div></div></div>
+      </div>`).join('')}
+  </section>
+
+  <section class="card">
+    <div class="shdr"><h2 class="stitle">記帳明細</h2><span class="sbar"></span><button type="button" class="btn bth bsm" onclick="modalNewExpense()">+ 新增記帳</button></div>
+    ${t.expenses.map(e=>`<div class="box rb"><div><div class="rg"><span class="tag" style="${e.src==='public'?'background:var(--theme);color:#fff':''}">${e.src==='public'?'公費支出':'個人代墊'}</span><span style="font-size:11px;color:var(--mt)">${e.cat}</span></div><div style="font-size:14px;font-weight:800;margin-top:3px">${e.title}</div></div><div style="text-align:right"><b>${e.curr} ${e.amt}</b><div style="font-size:11px;color:var(--mt)">≈ NT$${toTwd(e.amt,e.curr).toLocaleString()}</div></div></div>`).join('')}
+  </section>`;
+}
+
+function renderAffairsWishlist(t){
+  const cats=['全部','必吃美食','秘境景點','伴手禮','體驗活動'];
+  const list=t.wishes.filter(w=>UI.wishCat==='全部'||w.cat===UI.wishCat);
+  return `<section class="card">
+    <div class="shdr"><h2 class="stitle">許願池</h2><span class="sbar"></span><button type="button" class="btn bth bsm" onclick="modalNewWish()">+ 新增許願</button></div>
+    <div class="prow">${cats.map(c=>`<button type="button" class="pill ${UI.wishCat===c?'dk':''}" onclick="UI.wishCat='${c}';renderApp()">${c}</button>`).join('')}</div>
+    ${list.map(w=>`<div class="box"><div class="rb"><div class="rg"><span class="tag">${w.cat}</span><span style="font-size:12px;color:var(--mt)">${w.city}</span><span class="tag" style="background:#fff;color:#18181b">✨ ${w.by}</span></div><button type="button" style="border:none;background:none;color:var(--mt);font-size:12px;cursor:pointer" onclick="deleteWish('${w.id}')">移除</button></div><div style="font-size:15px;font-weight:800;margin-top:5px">${w.title}</div>${w.note?`<div style="font-size:12px;margin-top:3px">${w.note}</div>`:''}<div class="rb mt8"><button type="button" class="btn bot bsm" onclick="voteWish('${w.id}')">❤️ +1 (${w.votes||1})</button><button type="button" class="btn bth bsm" onclick="modalScheduleWish('${w.id}')">排入行程 →</button></div></div>`).join('')}
+  </section>`;
+}
+function voteWish(id){const w=currentTrip().wishes.find(x=>x.id===id);if(w){w.votes=(w.votes||1)+1;saveState();renderApp()}}
+function deleteWish(id){const t=currentTrip();t.wishes=t.wishes.filter(x=>x.id!==id);saveState();renderApp()}
+
+function renderAffairsDocs(t){
+  const albs=t.albums||[],ms=t.members||[{name:'我'}];
+  const ca=albs.find(a=>a.id===UI.albumId);
+  const locked=ca&&ca.priv&&!UI.unlockedAlbums[ca.id];
+  const docs=t.docs.filter(d=>{const a=albs.find(x=>x.id===d.aid);if(UI.albumId==='all')return !(a&&a.priv&&!UI.unlockedAlbums[a.id]);return d.aid===UI.albumId});
+
+  return `<section class="card">
+    <div class="shdr"><h2 class="stitle">文件相簿</h2><span class="sbar"></span><button type="button" class="btn bot bsm" onclick="modalNewAlbum()">+ 新增相簿</button><button type="button" class="btn bth bsm" onclick="modalNewDoc()">+ 上傳照片</button></div>
+    <div class="prow">
+      <button type="button" class="pill ${UI.albumId==='all'?'dk':''}" onclick="UI.albumId='all';renderApp()">全部相簿 (${t.docs.length})</button>
+      ${albs.map(a=>`<button type="button" class="pill ${UI.albumId===a.id?'act':''}" onclick="UI.albumId='${a.id}';renderApp()">${a.priv?'🔒':a.ic} ${a.name}</button>`).join('')}
+    </div>
+    ${locked?`<div class="box" style="text-align:center;padding:24px"><div style="font-size:28px">🔒</div><b>「${ca.name}」私人相簿</b><p class="note">請輸入 4 碼密碼解鎖（預設範例：1234）</p><div class="rg" style="max-width:220px;margin:0 auto"><input id="pin-in" class="inp" type="password" maxlength="4" placeholder="密碼" style="text-align:center;background:#fff"><button type="button" class="btn bth bsm" onclick="unlockAlbum('${ca.id}')">解鎖</button></div></div>`:
+    docs.map(d=>{const a=albs.find(x=>x.id===d.aid),au=UI.docAuthors[d.id]||ms[0]?.name||'我';return `
+      <div class="dcard">
+        <div class="dphoto" onclick="openLightbox('${d.img}','${d.title}')"><img src="${d.img}" alt=""><span class="dbadge">${a?.priv?'🔒 ':''}${a?.name||'相簿'}</span><button type="button" style="position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(0,0,0,.65);color:#fff;cursor:pointer" onclick="event.stopPropagation();deleteDoc('${d.id}')">✕</button></div>
+        <div style="padding:14px">
+          <b>${d.title}</b><div style="font-size:11px;color:var(--mt)">${d.no?`No. ${d.no}`:''}</div>
+          <div class="cbox">
+            <div style="font-size:11px;font-weight:800;color:var(--mt);margin-bottom:4px">照片底下留言備注 (${d.cm.length})</div>
+            ${d.cm.map(c=>`<div class="citem"><span><b style="color:var(--theme)">${c.au}：</b>${c.tx}</span><span style="font-size:10px;color:var(--mt)">${c.tm}</span></div>`).join('')}
+            <div class="rg mt8">
+              <select class="sel" style="width:auto;background:#fff;padding:6px 8px;font-size:12px" onchange="UI.docAuthors['${d.id}']=this.value">${ms.map(m=>`<option value="${m.name}" ${m.name===au?'selected':''}>${m.name}</option>`).join('')}</select>
+              <input id="dcm-${d.id}" class="inp" style="background:#fff;padding:6px 10px;font-size:12px" placeholder="在照片底下留言備注..." onkeyup="if(event.key==='Enter')addDocComment('${d.id}')">
+              <button type="button" class="btn bth bsm" onclick="addDocComment('${d.id}')">留言</button>
+            </div>
+          </div>
+        </div>
+      </div>`}).join('')}
+  </section>`;
+}
+function unlockAlbum(id){const a=currentTrip().albums.find(x=>x.id===id);if(a&&document.getElementById('pin-in').value===a.pin){UI.unlockedAlbums[id]=true;renderApp();showToast('已解鎖私人相簿')}else showToast('密碼錯誤（範例：1234）')}
+function addDocComment(id){const d=currentTrip().docs.find(x=>x.id===id),tx=document.getElementById('dcm-'+id).value.trim();if(d&&tx){d.cm.push({id:'c'+Date.now(),au:UI.docAuthors[id]||currentTrip().members[0]?.name||'我',tx,tm:'剛剛'});saveState();renderApp()}}
+function deleteDoc(id){const t=currentTrip();t.docs=t.docs.filter(x=>x.id!==id);saveState();renderApp()}
+
+function renderAffairsTodos(t){
+  const ms=t.members||[{name:'我'}],fls=t.lists||[];
+  if(!UI.flexListId||!fls.some(f=>f.id===UI.flexListId))UI.flexListId=fls[0]?.id;
+  const cf=fls.find(f=>f.id===UI.flexListId);
+  return `
+  <section class="card">
+    <div class="shdr"><h2 class="stitle">行前代辦事項</h2><span class="sbar"></span></div>
+    <div class="rg" style="margin-bottom:10px"><input id="td-in" class="inp" placeholder="新增代辦任務..."><button type="button" class="btn bth bsm" onclick="addTodoItem()">新增</button></div>
+    ${t.todos.map(td=>{const au=UI.todoAuthors[td.id]||ms[0]?.name||'我';return `
+      <div class="box">
+        <div class="rb"><label class="rg" style="cursor:pointer"><input type="checkbox" ${td.done?'checked':''} onchange="toggleTodoItem('${td.id}')" style="accent-color:var(--theme)"><b style="${td.done?'text-decoration:line-through;color:var(--mt)':''}">${td.title}</b></label><button type="button" style="border:none;background:none;color:var(--mt);font-size:12px;cursor:pointer" onclick="deleteTodoItem('${td.id}')">刪除</button></div>
+        <div class="cbox">
+          ${td.cm.map(c=>`<div class="citem"><span><b style="color:var(--theme)">${c.au}：</b>${c.tx}</span><span style="font-size:10px;color:var(--mt)">${c.tm}</span></div>`).join('')}
+          <div class="rg mt8">
+            <select class="sel" style="width:auto;background:#fff;padding:5px 8px;font-size:12px" onchange="UI.todoAuthors['${td.id}']=this.value">${ms.map(m=>`<option value="${m.name}" ${m.name===au?'selected':''}>${m.name}</option>`).join('')}</select>
+            <input id="tcm-${td.id}" class="inp" style="background:#fff;padding:6px 10px;font-size:12px" placeholder="互動留言回覆進度..." onkeyup="if(event.key==='Enter')addTodoComment('${td.id}')">
+            <button type="button" class="btn bot bsm" onclick="addTodoComment('${td.id}')">回覆</button>
+          </div>
+        </div>
+      </div>`}).join('')}
+  </section>
+
+  <section class="card">
+    <div class="shdr"><h2 class="stitle">彈性自訂清單</h2><span class="sbar"></span><button type="button" class="btn bsf bsm" onclick="modalNewFlexList()">+ 新增分類</button></div>
+    <div class="prow">${fls.map(f=>`<button type="button" class="pill ${f.id===cf?.id?'act':''}" onclick="UI.flexListId='${f.id}';renderApp()">${f.name}</button>`).join('')}</div>
+    ${cf?`<div class="rg" style="margin-bottom:8px"><input id="fl-in" class="inp" placeholder="新增「${cf.name}」項目..."><button type="button" class="btn bth bsm" onclick="addFlexItem('${cf.id}')">加入</button></div>${cf.items.map(i=>`<div class="box rb" style="padding:9px 12px;margin-bottom:6px"><label class="rg"><input type="checkbox" ${i.done?'checked':''} onchange="toggleFlexItem('${cf.id}','${i.id}')" style="accent-color:var(--theme)"><span style="font-size:13px;font-weight:700;${i.done?'text-decoration:line-through;color:var(--mt)':''}">${i.tx}</span></label><button type="button" style="border:none;background:none;color:var(--mt);cursor:pointer" onclick="deleteFlexItem('${cf.id}','${i.id}')">✕</button></div>`).join('')}`:''}
+  </section>`;
+}
+function addTodoItem(){const tx=document.getElementById('td-in').value.trim();if(tx){currentTrip().todos.unshift({id:'td'+Date.now(),title:tx,done:false,cm:[]});saveState();renderApp()}}
+function toggleTodoItem(id){const x=currentTrip().todos.find(i=>i.id===id);if(x){x.done=!x.done;saveState();renderApp()}}
+function deleteTodoItem(id){const t=currentTrip();t.todos=t.todos.filter(i=>i.id!==id);saveState();renderApp()}
+function addTodoComment(id){const x=currentTrip().todos.find(i=>i.id===id),tx=document.getElementById('tcm-'+id).value.trim();if(x&&tx){x.cm.push({id:'tc'+Date.now(),au:UI.todoAuthors[id]||currentTrip().members[0]?.name||'我',tx,tm:'剛剛'});saveState();renderApp()}}
+function addFlexItem(fid){const f=currentTrip().lists.find(x=>x.id===fid),tx=document.getElementById('fl-in').value.trim();if(f&&tx){f.items.push({id:'fi'+Date.now(),tx,done:false});saveState();renderApp()}}
+function toggleFlexItem(fid,iid){const i=currentTrip().lists.find(x=>x.id===fid)?.items.find(x=>x.id===iid);if(i){i.done=!i.done;saveState();renderApp()}}
+function deleteFlexItem(fid,iid){const f=currentTrip().lists.find(x=>x.id===fid);if(f){f.items=f.items.filter(x=>x.id!==iid);saveState();renderApp()}}
+
+// =========================================================================
+// 6. TAB 4: SETTINGS (`renderSettings()` — 5 Distinct Cards)
+// =========================================================================
+function renderSettings(){
+  const fam=S.family,t=currentTrip();
+  return `
+  <section class="card">
+    <div class="shdr"><h2 class="stitle">自選主題純色</h2><span class="sbar"></span><span class="tag">${S.theme.h.toUpperCase()}</span></div>
+    <p class="note">切換純色時，主畫面 App 桌面圖示也會同步更新為對應純色。</p>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px">
+      ${THEMES.map(x=>`<button type="button" style="border:${S.theme.h===x.h?'2px solid #18181b':'1px solid var(--bd)'};background:#f8f7f3;border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer" onclick="applyCustomTheme('${x.h}','${x.s}','${x.b}','${x.n}')"><span style="width:26px;height:26px;border-radius:50%;background:${x.h};color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800">${S.theme.h===x.h?'✓':''}</span><span style="font-size:11px;font-weight:700">${x.n}</span></button>`).join('')}
+    </div>
+    <div class="box rb" style="margin-bottom:0">
+      <span style="font-size:13px;font-weight:800">自訂純色調色盤</span>
+      <div class="rg">
+        <input class="inp" style="width:94px;background:#fff;padding:6px 9px;font-size:12px;font-family:monospace" value="${S.theme.h}" onchange="if(/^#[0-9A-Fa-f]{6}$/.test(this.value))applyCustomTheme(this.value,this.value+'22',this.value+'55','自訂HEX')">
+        <input type="color" value="${S.theme.h}" onchange="applyCustomTheme(this.value,this.value+'22',this.value+'55','自訂純色')" style="width:38px;height:32px;border:none;background:none;cursor:pointer">
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="shdr"><h2 class="stitle">家庭功能</h2><span class="sbar"></span><span class="tag">${fam.members.length} 位家人</span></div>
+    <div class="box g2">
+      <div><label style="font-size:11px;color:var(--mt)">家庭群組名稱</label><input class="inp" style="background:#fff" value="${fam.name}" onchange="S.family.name=this.value.trim()||'我的家庭';saveState();showToast('已更新家庭名稱')"></div>
+      <div><label style="font-size:11px;color:var(--mt)">每人預算目標 (TWD)</label><input class="inp" type="number" style="background:#fff" value="${fam.budget}" onchange="S.family.budget=+this.value||50000;saveState()"></div>
+    </div>
+    <div class="box" style="padding:10px 12px"><label style="font-size:11px;color:var(--mt)">家庭緊急聯絡備注</label><input class="inp mt8" style="background:#fff;padding:7px 10px" value="${fam.emergency||''}" onchange="S.family.emergency=this.value;saveState()"></div>
+    ${fam.members.map(m=>`<div class="box rb" style="padding:9px 12px;margin-bottom:6px"><span><b>${m.av||'🧑'} ${m.name}</b> · <span style="font-size:11px;color:var(--theme)">${m.role}</span></span>${fam.members.length>1?`<button type="button" style="border:none;background:none;color:var(--mt);cursor:pointer" onclick="S.family.members=S.family.members.filter(x=>x.id!=='${m.id}');saveState();renderApp()">✕</button>`:''}</div>`).join('')}
+    <div class="g2 mt8"><button type="button" class="btn bot bsm" onclick="modalNewFamilyMember()">+ 新增家庭成員</button><button type="button" class="btn bth bsm" onclick="syncFamilyToTrip()">匯入當前旅程旅伴</button></div>
+  </section>
+
+  <section class="card">
+    <div class="shdr"><h2 class="stitle">當前旅程旅伴管理</h2><span class="sbar"></span></div>
+    <p class="note">點擊頭像可切換圖示，右側可設定所屬家庭（同步「庶務 → 分帳記帳」按家庭預覽）。</p>
+    ${t.members.map(m=>`<div class="rg" style="margin-bottom:8px"><button type="button" class="btn bot bsm" onclick="cycleMemberAvatar('${m.id}')">${m.av||'🧑'}</button><input class="inp" style="width:92px;font-weight:800" value="${m.name}" onchange="updateMemberName('${m.id}',this.value)"><input class="inp" style="flex:1;color:var(--theme)" value="${m.fam||'個人出發'}" onchange="updateMemberFamily('${m.id}',this.value)">${t.members.length>1?`<button type="button" style="border:none;background:none;color:var(--mt);cursor:pointer" onclick="deleteTripMember('${m.id}')">✕</button>`:''}</div>`).join('')}
+    <button type="button" class="btn bsf bsm blk mt8" onclick="addTripMember()">+ 新增旅程旅伴</button>
+  </section>
+
+  <section class="card">
+    <div class="shdr"><h2 class="stitle">外幣匯率設定</h2><span class="sbar"></span></div>
+    <div class="g2">${['CHF','EUR','JPY','KRW','USD','THB'].map(c=>`<div class="box rb" style="padding:8px 12px;margin-bottom:0"><b>1 ${c}</b><input class="inp" type="number" step=".001" style="width:78px;background:#fff;padding:5px 8px;text-align:right" value="${S.rates[c]}" onchange="S.rates['${c}']=+this.value||1;saveState();showToast('已更新匯率')"></div>`).join('')}</div>
+  </section>
+
+  <section class="card">
+    <div class="shdr"><h2 class="stitle">資料備份與還原</h2><span class="sbar"></span></div>
+    <p class="note">加入手機桌面或更換瀏覽器前，可一鍵備份所有行程、點亮國家與相簿資料。</p>
+    <div class="g2">
+      <button type="button" class="btn bsf bsm" onclick="exportBackup()">匯出備份檔案</button>
+      <button type="button" class="btn bot bsm" onclick="modalImportBackup()">匯入還原資料</button>
+    </div>
+    <button type="button" class="btn bot bsm blk mt8" style="color:var(--mt)" onclick="localStorage.removeItem(STORAGE_KEY);location.reload()">重置預設範例資料</button>
+  </section>`;
+}
+
+function applyCustomTheme(h,s,b,n){S.theme={n,h,s,b};saveState();renderApp();showToast(`已套用「${n}」`)}
+function syncFamilyToTrip(){const t=currentTrip(),fn=S.family.name;S.family.members.forEach((f,i)=>{const e=t.members.find(m=>m.name===f.name);if(e)e.fam=fn;else t.members.push({id:'m'+Date.now()+i,name:f.name,av:f.av,fam:fn})});saveState();renderApp();showToast(`已匯入「${fn}」`)}
+const AVATARS=['🧑‍💼','👩','🧔','🧒','👵','🦊','🐻'];
+function cycleMemberAvatar(id){const m=currentTrip().members.find(x=>x.id===id);if(m){m.av=AVATARS[(AVATARS.indexOf(m.av)+1)%AVATARS.length];saveState();renderApp()}}
+function updateMemberName(id,v){const m=currentTrip().members.find(x=>x.id===id);if(m&&v.trim()){m.name=v.trim();saveState()}}
+function updateMemberFamily(id,v){const m=currentTrip().members.find(x=>x.id===id);if(m){m.fam=v.trim()||'個人出發';saveState()}}
+function addTripMember(){currentTrip().members.push({id:'m'+Date.now(),name:'新旅伴',av:'🦊',fam:'個人出發'});saveState();renderApp()}
+function deleteTripMember(id){const t=currentTrip();t.members=t.members.filter(x=>x.id!==id);saveState();renderApp()}
+
+function exportBackup(){
+  const raw=JSON.stringify(S);copyText(raw);
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.download=`trip-tako-backup-${TODAY}.json`;a.click()}catch(e){}
+  showToast('已複製備份代碼並下載 JSON');
+}
+function modalImportBackup(){
+  openModal('匯入還原備份資料',`<div style="display:flex;flex-direction:column;gap:10px">
+    <p class="note" style="margin:0">請選擇備份的 .json 檔案，或直接貼上備份代碼：</p>
+    <input type="file" accept=".json,application/json" class="inp" onchange="const f=this.files[0];if(f){const r=new FileReader();r.onload=e=>document.getElementById('imp-tx').value=e.target.result;r.readAsText(f)}">
+    <textarea id="imp-tx" class="ta" rows="5" placeholder='貼上 {"theme":...} 備份內容'></textarea>
+    <button type="button" class="btn bth blk" onclick="runImportBackup()">確認還原資料</button>
+  </div>`);
+}
+function runImportBackup(){
+  try{
+    const obj=JSON.parse(document.getElementById('imp-tx').value.trim());
+    if(!obj||!Array.isArray(obj.trips)||!obj.trips.length)throw 0;
+    S=obj;UI.tripId=S.trips[0].id;saveState();closeModal();renderApp();showToast('✨ 已成功還原所有旅遊資料！');
+  }catch(e){showToast('備份格式不正確，請重新確認')}
+}
+
+// =========================================================================
+// 7. MODALS
+// =========================================================================
+function openModal(title,html){document.getElementById('mtitle').textContent=title;document.getElementById('mbody').innerHTML=html;document.getElementById('mbk').classList.add('open')}
+function closeModal(){document.getElementById('mbk').classList.remove('open')}
+function openLightbox(src,cap){document.getElementById('lbx-img').src=src;document.getElementById('lbx-cap').textContent=cap;document.getElementById('lbx').classList.add('open')}
+
+function modalNewTrip(preCode){
+  const defC=preCode||UI.selectedCountry||'JP';
+  openModal('建立新行程',`<div style="display:flex;flex-direction:column;gap:10px">
+    <input id="nt-t" class="inp" placeholder="行程名稱（如：首爾釜山6日遊）*">
+    <div class="g2">
+      <div><label style="font-size:11px;color:var(--mt)">出發日期（當日解鎖點亮）</label><input id="nt-d" class="inp" type="date" value="${TODAY}"></div>
+      <div><label style="font-size:11px;color:var(--mt)">旅遊天數</label><input id="nt-n" class="inp" type="number" value="5" min="1" max="30"></div>
+    </div>
+    <div class="g2"><select id="nt-c" class="sel">${NaturalEarthMap.LIST.map(c=>`<option value="${c.c}" ${c.c===defC?'selected':''}>${c.f} ${c.n}</option>`).join('')}</select><select id="nt-cur" class="sel">${Object.keys(S.rates).map(c=>`<option value="${c}">${c}</option>`).join('')}</select></div>
+    <button type="button" class="btn bth blk" onclick="submitNewTrip()">建立行程</button>
+  </div>`);
+}
+function submitNewTrip(){
+  const title=document.getElementById('nt-t').value.trim();if(!title)return showToast('請輸入行程名稱');
+  const n=Math.max(1,Math.min(30,+document.getElementById('nt-n').value||5)),c=document.getElementById('nt-c').value,curr=document.getElementById('nt-cur').value,dv=document.getElementById('nt-d').value||TODAY;
+  const days=Array.from({length:n},(_,i)=>({id:`d${Date.now()}${i}`,num:i+1,date:`Day ${i+1}`,theme:i===0?'抵達目的地':'自由探索'}));
+  UI.selectedCountry=c;
+  const id='t'+Date.now(),code=Math.random().toString(36).slice(2,8).toUpperCase();
+  S.trips.unshift({id,code,title,startDate:dv,dates:`${dv} 起 · ${n}天`,curr,countries:[c],members:[{id:'m1',name:'我',av:'🧑‍💼',fam:S.family.name},{id:'m2',name:'旅伴A',av:'👩',fam:'個人出發'}],days,bookings:[],itin:[],deposits:[],expenses:[],wishes:[],albums:[{id:'a1',name:'護照與簽證',ic:'🛂',priv:false,pin:''},{id:'a2',name:'保單與機票',ic:'🛡️',priv:false,pin:''}],docs:[],todos:[],lists:[{id:'fl1',name:'隨身行李',items:[]}]});
+  saveState();closeModal();switchTab('itinerary',id);
+  showToast(dv<=TODAY?`✨ 已建立並自動點亮地圖 (${code})`:`⏳ 已建立行程，將於 ${dv} 自動點亮地圖！`);
+}
+
+function modalNewItinItem(){
+  const t=currentTrip();
+  openModal('新增行程項目',`<div style="display:flex;flex-direction:column;gap:10px">
+    <div class="g2"><input id="it-tm" class="inp" type="time" value="10:00"><select id="it-ct" class="sel"><option value="spot">探索</option><option value="food">美食</option><option value="shop">購物</option><option value="transport">交通</option><option value="stay">住宿</option></select></div>
+    <input id="it-tt" class="inp" placeholder="標題 *"><input id="it-lc" class="inp" placeholder="地點">
+    <div class="g2"><input id="it-cs" class="inp" type="number" value="0"><select id="it-cr" class="sel">${Object.keys(S.rates).map(c=>`<option value="${c}" ${c===t.curr?'selected':''}>${c}</option>`).join('')}</select></div>
+    <input id="it-nt" class="inp" placeholder="備注">
+    <button type="button" class="btn bth blk" onclick="submitNewItinItem()">加入行程</button>
+  </div>`);
+}
+function submitNewItinItem(){
+  const tt=document.getElementById('it-tt').value.trim();if(!tt)return showToast('請輸入標題');
+  currentTrip().itin.push({id:'i'+Date.now(),day:UI.dayId,time:document.getElementById('it-tm').value,cat:document.getElementById('it-ct').value,title:tt,loc:document.getElementById('it-lc').value,cost:+document.getElementById('it-cs').value||0,curr:document.getElementById('it-cr').value,note:document.getElementById('it-nt').value});
+  saveState();closeModal();renderApp();
+}
+
+function modalNewBooking(){
+  openModal('新增預訂代號',`<div style="display:flex;flex-direction:column;gap:10px">
+    <select id="bk-t" class="sel"><option value="機票">機票</option><option value="住宿">住宿</option><option value="交通">交通</option></select>
+    <input id="bk-n" class="inp" placeholder="項目名稱 *"><input id="bk-c" class="inp" placeholder="訂位代號 *"><input id="bk-m" class="inp" placeholder="備注">
+    <button type="button" class="btn bth blk" onclick="submitNewBooking()">儲存</button>
+  </div>`);
+}
+function submitNewBooking(){const title=document.getElementById('bk-n').value.trim(),code=document.getElementById('bk-c').value.trim();if(title&&code){currentTrip().bookings.push({id:'b'+Date.now(),type:document.getElementById('bk-t').value,title,code,note:document.getElementById('bk-m').value});saveState();closeModal();renderApp()}}
+
+function modalDeposit(){
+  const t=currentTrip();
+  openModal('存入旅遊公費',`<div style="display:flex;flex-direction:column;gap:10px">
+    <select id="dp-m" class="sel">${t.members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('')}</select>
+    <div class="g2"><input id="dp-a" class="inp" type="number" placeholder="金額 *"><select id="dp-c" class="sel">${Object.keys(S.rates).map(c=>`<option value="${c}">${c}</option>`).join('')}</select></div>
+    <button type="button" class="btn bth blk" onclick="submitDeposit()">確認存入</button>
+  </div>`);
+}
+function submitDeposit(){const amt=+document.getElementById('dp-a').value;if(amt>0){currentTrip().deposits.push({id:'dp'+Date.now(),mid:document.getElementById('dp-m').value,amt,curr:document.getElementById('dp-c').value,note:'公費入金'});saveState();closeModal();renderApp()}}
+
+function modalNewExpense(){
+  const t=currentTrip();
+  openModal('新增記帳明細',`<div style="display:flex;flex-direction:column;gap:10px">
+    <select id="ex-s" class="sel"><option value="personal">個人代墊分帳</option><option value="public">公費支出</option></select>
+    <div class="g2"><select id="ex-c" class="sel"><option value="餐飲">餐飲</option><option value="交通">交通</option><option value="住宿">住宿</option><option value="購物">購物</option></select><select id="ex-cr" class="sel">${Object.keys(S.rates).map(c=>`<option value="${c}" ${c===t.curr?'selected':''}>${c}</option>`).join('')}</select></div>
+    <input id="ex-t" class="inp" placeholder="消費項目 *"><input id="ex-a" class="inp" type="number" placeholder="金額 *">
+    <select id="ex-p" class="sel">${t.members.map(m=>`<option value="${m.id}">付款人：${m.name}</option>`).join('')}</select>
+    <div style="font-size:12px;font-weight:700">參與分攤成員：</div>
+    <div class="rg">${t.members.map(m=>`<label class="rg" style="font-size:12px"><input type="checkbox" class="ex-m" value="${m.id}" checked> ${m.name}</label>`).join('')}</div>
+    <button type="button" class="btn bth blk" onclick="submitNewExpense()">儲存記帳</button>
+  </div>`);
+}
+function submitNewExpense(){
+  const t=currentTrip(),title=document.getElementById('ex-t').value.trim(),amt=+document.getElementById('ex-a').value;if(!title||amt<=0)return showToast('請填寫項目與金額');
+  const sids=[...document.querySelectorAll('.ex-m:checked')].map(el=>el.value);
+  t.expenses.unshift({id:'e'+Date.now(),src:document.getElementById('ex-s').value,cat:document.getElementById('ex-c').value,title,amt,curr:document.getElementById('ex-cr').value,pid:document.getElementById('ex-p').value,sids:sids.length?sids:t.members.map(m=>m.id)});
+  saveState();closeModal();renderApp();
+}
+
+function modalNewWish(){
+  const t=currentTrip();
+  openModal('新增許願項目',`<div style="display:flex;flex-direction:column;gap:10px">
+    <div class="g2"><select id="w-c" class="sel"><option value="必吃美食">必吃美食</option><option value="秘境景點">秘境景點</option><option value="伴手禮">伴手禮</option><option value="體驗活動">體驗活動</option></select><select id="w-b" class="sel">${t.members.map(m=>`<option value="${m.name}">許願人：${m.name}</option>`).join('')}</select></div>
+    <input id="w-t" class="inp" placeholder="想去地點或餐廳 *"><input id="w-ct" class="inp" placeholder="所在城市"><input id="w-n" class="inp" placeholder="推薦理由">
+    <button type="button" class="btn bth blk" onclick="submitNewWish()">加入許願池</button>
+  </div>`);
+}
+function submitNewWish(){const title=document.getElementById('w-t').value.trim();if(title){currentTrip().wishes.unshift({id:'w'+Date.now(),cat:document.getElementById('w-c').value,by:document.getElementById('w-b').value,title,city:document.getElementById('w-ct').value||'當地',votes:1,note:document.getElementById('w-n').value});saveState();closeModal();renderApp()}}
+
+function modalScheduleWish(wid){
+  const t=currentTrip(),w=t.wishes.find(x=>x.id===wid);if(!w)return;
+  openModal('排入行程表',`<div style="display:flex;flex-direction:column;gap:10px">
+    <b>${w.title}</b>
+    <div class="g2"><select id="sw-d" class="sel">${t.days.map(d=>`<option value="${d.id}">Day ${d.num} (${d.date})</option>`).join('')}</select><input id="sw-t" class="inp" type="time" value="14:00"></div>
+    <button type="button" class="btn bth blk" onclick="submitScheduleWish('${wid}')">確認排入行程</button>
+  </div>`);
+}
+function submitScheduleWish(wid){
+  const t=currentTrip(),w=t.wishes.find(x=>x.id===wid);if(!w)return;
+  const day=document.getElementById('sw-d').value;
+  t.itin.push({id:'i'+Date.now(),day,time:document.getElementById('sw-t').value,cat:w.cat==='必吃美食'?'food':'spot',title:w.title,loc:w.city,cost:0,curr:t.curr,note:w.note});
+  saveState();closeModal();UI.dayId=day;switchTab('itinerary');showToast('已排入行程表');
+}
+
+function modalNewAlbum(){
+  openModal('新增文件相簿',`<div style="display:flex;flex-direction:column;gap:10px">
+    <input id="al-n" class="inp" placeholder="相簿名稱（如：機票憑證、私人備份）*">
+    <label class="rg" style="font-size:13px;font-weight:700"><input id="al-p" type="checkbox" onchange="document.getElementById('al-pin').style.display=this.checked?'block':'none'"> 🔒 設為私人密碼相簿</label>
+    <input id="al-pin" class="inp" type="password" maxlength="4" placeholder="設定 4 碼數字密碼" style="display:none">
+    <button type="button" class="btn bth blk" onclick="submitNewAlbum()">建立相簿</button>
+  </div>`);
+}
+function submitNewAlbum(){
+  const name=document.getElementById('al-n').value.trim(),priv=document.getElementById('al-p').checked,pin=document.getElementById('al-pin').value.trim();
+  if(!name)return showToast('請輸入相簿名稱');if(priv&&pin.length!==4)return showToast('請輸入 4 碼數字密碼');
+  const id='a'+Date.now();currentTrip().albums.push({id,name,ic:'📁',priv,pin});UI.albumId=id;if(priv)UI.unlockedAlbums[id]=true;saveState();closeModal();renderApp();
+}
+
+function modalNewDoc(){
+  const t=currentTrip();
+  openModal('上傳文件或證件照片',`<div style="display:flex;flex-direction:column;gap:10px">
+    <select id="dc-a" class="sel">${t.albums.map(a=>`<option value="${a.id}">${a.priv?'🔒 ':''}${a.name}</option>`).join('')}</select>
+    <input id="dc-t" class="inp" placeholder="文件標題（如：護照影本、旅平險保單）*">
+    <input id="dc-n" class="inp" placeholder="證件或保單號碼（選填）">
+    <input id="dc-f" class="inp" type="file" accept="image/*">
+    <button type="button" class="btn bth blk" onclick="submitNewDoc()">儲存至相簿</button>
+  </div>`);
+}
+function submitNewDoc(){
+  const t=currentTrip(),title=document.getElementById('dc-t').value.trim(),aid=document.getElementById('dc-a').value,no=document.getElementById('dc-n').value.trim(),file=document.getElementById('dc-f').files[0];
+  if(!title)return showToast('請輸入文件標題');
+  const finish=img=>{t.docs.unshift({id:'dc'+Date.now(),aid,title,no,img,cm:[]});saveState();closeModal();renderApp();showToast('已加入文件相簿')};
+  if(file){const r=new FileReader();r.onload=e=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),sc=Math.min(1,760/im.width);c.width=im.width*sc;c.height=im.height*sc;c.getContext('2d').drawImage(im,0,0,c.width,c.height);finish(c.toDataURL('image/jpeg',.72))};im.src=e.target.result};r.readAsDataURL(file)}
+  else finish(docSvg(S.theme.h,'DOCUMENT 文件',title,no||'已存檔備份'));
+}
+
+function modalNewFlexList(){openModal('新增自訂清單分類',`<div style="display:flex;flex-direction:column;gap:10px"><input id="fl-n" class="inp" placeholder="分類名稱（如：攝影器材、寶寶用品）*"><button type="button" class="btn bth blk" onclick="const n=document.getElementById('fl-n').value.trim();if(n){const id='fl'+Date.now();currentTrip().lists.push({id,name:n,items:[]});UI.flexListId=id;saveState();closeModal();renderApp()}">建立分類</button></div>`)}
+function modalNewFamilyMember(){openModal('新增家庭成員',`<div style="display:flex;flex-direction:column;gap:10px"><input id="fm-n" class="inp" placeholder="成員稱呼 *"><select id="fm-r" class="sel"><option value="家長">家長</option><option value="家庭成員">家庭成員</option><option value="兒童 / 長輩">兒童 / 長輩</option></select><button type="button" class="btn bth blk" onclick="const n=document.getElementById('fm-n').value.trim();if(n){S.family.members.push({id:'f'+Date.now(),name:n,role:document.getElementById('fm-r').value,av:'🧑'});saveState();closeModal();renderApp()}">加入家庭</button></div>`)}
+
+renderApp();
+</script>
+</body>
+</html>
